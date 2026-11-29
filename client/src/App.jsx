@@ -53,13 +53,13 @@ export default function App() {
                 <button className="nav-calculator-btn" onClick={() => setShowCalculator(true)} title="Reward Calculator">
                   🧮 Calculator
                 </button>
-                <a
-                  href="/quiz"
+                <Link
+                  to="/quiz"
                   className="nav-quiz-btn"
                   title="Find my best card"
                 >
                   ✨ Find My Card
-                </a>
+                </Link>
                 <LanguagePicker />
                 <a
                   href="https://github.com/2025sl93076-BITS-DEVOPS/Card-Perks"
