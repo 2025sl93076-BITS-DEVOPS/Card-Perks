@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { fetchCards } from '../api';
 import CardModal from '../components/CardModal';
 import CompareModal from '../components/CompareModal';
@@ -95,16 +96,30 @@ export default function CardList() {
   const [bankFilter, setBankFilter]     = useState('');
   const [networkFilter, setNetworkFilter] = useState('');
   const [feeFilter, setFeeFilter]       = useState('');
+  const [incomeFilter, setIncomeFilter] = useState('');
   const [sortBy, setSortBy]             = useState('');
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     fetchCards()
-      .then(setCards)
+      .then(data => {
+        setCards(data);
+        const cardParam = searchParams.get('card');
+        if (cardParam) setSelected(cardParam);
+      })
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => { setVisible(PAGE_SIZE); }, [query, bankFilter, networkFilter, feeFilter]);
+  useEffect(() => { setVisible(PAGE_SIZE); }, [query, bankFilter, networkFilter, feeFilter, incomeFilter]);
+
+  // Income bracket → max monthly income a card requires (0 = no requirement stored)
+  const INCOME_BRACKETS = [
+    { label: 'Below ₹25k/mo', value: 'low',    max: 25000 },
+    { label: '₹25k–50k/mo',   value: 'mid',    max: 50000 },
+    { label: '₹50k–1L/mo',    value: 'high',   max: 100000 },
+    { label: 'Above ₹1L/mo',  value: 'ultra',  max: Infinity },
+  ];
 
   const filteredCards = cards.filter(card => {
     if (query) {
@@ -115,6 +130,17 @@ export default function CardList() {
     if (networkFilter && card.network !== networkFilter) return false;
     if (feeFilter === 'free' && card.fees.joining !== 0) return false;
     if (feeFilter === 'paid' && card.fees.joining === 0) return false;
+    if (incomeFilter) {
+      const bracket = INCOME_BRACKETS.find(b => b.value === incomeFilter);
+      const req = Number(card.eligibility?.min_monthly_income) || 0;
+      if (bracket) {
+        if (bracket.value === 'ultra') {
+          if (req <= 100000 && req !== 0) return false;
+        } else {
+          if (req === 0 || req > bracket.max) return false;
+        }
+      }
+    }
     return true;
   }).sort((a, b) => {
     if (sortBy === 'joining_asc')  return a.fees.joining - b.fees.joining;
@@ -129,13 +155,14 @@ export default function CardList() {
   const isNew = card => card.last_verified && new Date(card.last_verified) >= thirtyDaysAgo;
   const recentCards = cards.filter(isNew).slice(0, 4);
 
-  const hasActiveFilter = query || bankFilter || networkFilter || feeFilter;
+  const hasActiveFilter = query || bankFilter || networkFilter || feeFilter || incomeFilter;
 
   const clearFilters = () => {
     setQuery('');
     setBankFilter('');
     setNetworkFilter('');
     setFeeFilter('');
+    setIncomeFilter('');
   };
 
   const toggleCompare = (id, e) => {
@@ -163,6 +190,7 @@ export default function CardList() {
   if (bankFilter)    activeTags.push({ label: bankFilter,        clear: () => setBankFilter('') });
   if (networkFilter) activeTags.push({ label: networkFilter,     clear: () => setNetworkFilter('') });
   if (feeFilter)     activeTags.push({ label: feeFilter === 'free' ? 'Free to Join' : 'Paid', clear: () => setFeeFilter('') });
+  if (incomeFilter)  activeTags.push({ label: INCOME_BRACKETS.find(b => b.value === incomeFilter)?.label, clear: () => setIncomeFilter('') });
 
   if (error) return <div className="status error">{error}</div>;
 
@@ -225,6 +253,15 @@ export default function CardList() {
             <div className="chip-row">
               <Chip label="Free to Join" active={feeFilter === 'free'} onClick={() => setFeeFilter(feeFilter === 'free' ? '' : 'free')} />
               <Chip label="Paid" active={feeFilter === 'paid'} onClick={() => setFeeFilter(feeFilter === 'paid' ? '' : 'paid')} />
+            </div>
+          </div>
+          <div className="filter-divider" />
+          <div className="filter-group">
+            <span className="filter-group-label">Monthly Income</span>
+            <div className="chip-row">
+              {INCOME_BRACKETS.map(b => (
+                <Chip key={b.value} label={b.label} active={incomeFilter === b.value} onClick={() => setIncomeFilter(incomeFilter === b.value ? '' : b.value)} />
+              ))}
             </div>
           </div>
           {hasActiveFilter && (
