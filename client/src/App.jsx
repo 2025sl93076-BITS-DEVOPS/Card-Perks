@@ -1,8 +1,11 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useState } from 'react';
 import CardList from './pages/CardList';
+import Quiz from './pages/Quiz';
 import AdminLogin from './pages/AdminLogin';
 import AdminPanel from './pages/AdminPanel';
 import ChatWidget from './components/ChatWidget';
+import RewardCalculatorModal from './components/RewardCalculatorModal';
 import './App.css';
 
 function ProtectedRoute({ children }) {
@@ -16,6 +19,7 @@ function AdminGuard({ children }) {
 }
 
 export default function App() {
+  const [showCalculator, setShowCalculator] = useState(false);
   return (
     <BrowserRouter>
       <Routes>
@@ -30,6 +34,16 @@ export default function App() {
               <a href="/" className="app-title">Card<span>Perks</span></a>
               <nav className="app-nav">
                 <p className="app-subtitle">Indian credit card benefits, in one place</p>
+                <button className="nav-calculator-btn" onClick={() => setShowCalculator(true)} title="Reward Calculator">
+                  🧮 Calculator
+                </button>
+                <a
+                  href="/quiz"
+                  className="nav-quiz-btn"
+                  title="Find my best card"
+                >
+                  ✨ Find My Card
+                </a>
                 <a
                   href="https://github.com/2025sl93052-alt/Card-Perks"
                   target="_blank"
@@ -45,6 +59,7 @@ export default function App() {
               </nav>
             </header>
             <Routes>
+              <Route path="/quiz" element={<Quiz />} />
               <Route path="/*" element={<CardList />} />
             </Routes>
             <footer className="app-footer">
@@ -66,6 +81,7 @@ export default function App() {
               </div>
             </footer>
             <ChatWidget />
+            <RewardCalculatorModal open={showCalculator} onClose={() => setShowCalculator(false)} />
           </>
         } />
       </Routes>

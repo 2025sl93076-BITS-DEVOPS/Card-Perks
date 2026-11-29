@@ -20,3 +20,12 @@ export async function sendChatMessage(messages) {
   });
   return res.json();
 }
+
+export async function getQuizRecommendation(answers) {
+  const res = await fetch(`${API_BASE}/api/quiz`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answers }),
+  });
+  return res.json();
+}
