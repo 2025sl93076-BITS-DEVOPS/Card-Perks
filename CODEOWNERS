@@ -1,0 +1,15 @@
+# Code owners — auto-requests reviews when matching files change.
+# Docs: https://docs.github.com/articles/about-code-owners
+#
+# Team (name — email — GitHub handle):
+#   Anish Swarnakar — 2025sl93076@wilp.bits-pilani.ac.in — @2025sl93076-BITS-DEVOPS
+#   Shreya Nigam    — 2025sl93078@wilp.bits-pilani.ac.in — @2025sl93078-del
+#   Ankita Baidya   — 2025sl93052@wilp.bits-pilani.ac.in — @2025sl93052-alt
+
+# All three maintainers own everything by default
+*                 @2025sl93076-BITS-DEVOPS @2025sl93078-del @2025sl93052-alt
+
+# To split review by area instead, replace the line above with per-area owners, e.g.:
+# /data/          @2025sl93076-BITS-DEVOPS
+# /server/        @2025sl93078-del
+# /client/        @2025sl93052-alt

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/2025sl93076-BITS-DEVOPS/Card-Perks/security/advisories/new
+    about: Please report security issues privately, not as a public issue. See SECURITY.md.
+  - name: Question / help
+    url: https://github.com/2025sl93076-BITS-DEVOPS/Card-Perks/discussions
+    about: Ask questions or get help here (see SUPPORT.md).
