@@ -62,7 +62,7 @@ export default function App() {
                 </a>
                 <LanguagePicker />
                 <a
-                  href="https://github.com/2025sl93052-alt/Card-Perks"
+                  href="https://github.com/2025sl93076-BITS-DEVOPS/Card-Perks"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="nav-github"
@@ -86,7 +86,7 @@ export default function App() {
                   <p>Open-source Indian credit card benefits catalog.</p>
                 </div>
                 <div className="footer-links">
-                  <a href="https://github.com/2025sl93052-alt/Card-Perks" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <a href="https://github.com/2025sl93076-BITS-DEVOPS/Card-Perks" target="_blank" rel="noopener noreferrer">GitHub</a>
                   <a href="https://sbicard.com" target="_blank" rel="noopener noreferrer">SBI Cards</a>
                   <a href="https://hdfcbank.com" target="_blank" rel="noopener noreferrer">HDFC Bank</a>
                   <a href="https://icicibank.com" target="_blank" rel="noopener noreferrer">ICICI Bank</a>
