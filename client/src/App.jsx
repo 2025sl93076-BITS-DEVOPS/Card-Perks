@@ -1,5 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import CardList from './pages/CardList';
 import Quiz from './pages/Quiz';
 import AdminLogin from './pages/AdminLogin';
@@ -20,10 +20,24 @@ function AdminGuard({ children }) {
   return token ? <Navigate to="/admin/cards" replace /> : children;
 }
 
+function PageTitle() {
+  const location = useLocation();
+  useEffect(() => {
+    const titles = {
+      '/quiz': 'Find My Best Card — CardPerks',
+      '/admin': 'Admin Login — CardPerks',
+      '/admin/cards': 'Admin Panel — CardPerks',
+    };
+    document.title = titles[location.pathname] || 'CardPerks — Indian Credit Card Benefits';
+  }, [location]);
+  return null;
+}
+
 export default function App() {
   const [showCalculator, setShowCalculator] = useState(false);
   return (
     <BrowserRouter>
+      <PageTitle />
       <Routes>
         {/* Admin routes — no navbar/footer */}
         <Route path="/admin" element={<AdminGuard><AdminLogin /></AdminGuard>} />

@@ -95,6 +95,7 @@ export default function CardList() {
   const [bankFilter, setBankFilter]     = useState('');
   const [networkFilter, setNetworkFilter] = useState('');
   const [feeFilter, setFeeFilter]       = useState('');
+  const [sortBy, setSortBy]             = useState('');
 
   useEffect(() => {
     fetchCards()
@@ -115,7 +116,18 @@ export default function CardList() {
     if (feeFilter === 'free' && card.fees.joining !== 0) return false;
     if (feeFilter === 'paid' && card.fees.joining === 0) return false;
     return true;
+  }).sort((a, b) => {
+    if (sortBy === 'joining_asc')  return a.fees.joining - b.fees.joining;
+    if (sortBy === 'joining_desc') return b.fees.joining - a.fees.joining;
+    if (sortBy === 'annual_asc')   return a.fees.annual - b.fees.annual;
+    if (sortBy === 'annual_desc')  return b.fees.annual - a.fees.annual;
+    return 0;
   });
+
+  // Cards verified within last 30 days are "new"
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const isNew = card => card.last_verified && new Date(card.last_verified) >= thirtyDaysAgo;
+  const recentCards = cards.filter(isNew).slice(0, 4);
 
   const hasActiveFilter = query || bankFilter || networkFilter || feeFilter;
 
@@ -218,6 +230,13 @@ export default function CardList() {
           {hasActiveFilter && (
             <button className="filter-clear-all" onClick={clearFilters}>✕ Clear all</button>
           )}
+          <select className="sort-select" value={sortBy} onChange={e => setSortBy(e.target.value)}>
+            <option value="">Sort: Default</option>
+            <option value="joining_asc">Joining Fee: Low → High</option>
+            <option value="joining_desc">Joining Fee: High → Low</option>
+            <option value="annual_asc">Annual Fee: Low → High</option>
+            <option value="annual_desc">Annual Fee: High → Low</option>
+          </select>
         </div>
 
         {/* Active filter tags */}
@@ -247,60 +266,83 @@ export default function CardList() {
             <div className="skeleton-grid">
               {Array.from({ length: 6 }, (_, i) => <SkeletonCard key={i} />)}
             </div>
-          ) : filteredCards.length === 0 ? (
-            <div className="no-results">
-              <div className="no-results-icon">🔍</div>
-              <p>No cards match your filters.</p>
-              <button className="clear-btn-lg" onClick={clearFilters}>Clear all filters</button>
-            </div>
           ) : (
-            <div className="card-grid">
-              {shown.map(card => {
-                const inCompare = compareIds.includes(card._id);
-                const compareFull = compareIds.length >= MAX_COMPARE && !inCompare;
-                return (
-                  <div
-                    key={card._id}
-                    className={`card-item${inCompare ? ' in-compare' : ''}`}
-                    onClick={() => setSelected(card._id)}
-                  >
-                    <CreditCardGraphic card={card} />
-                    <div className="card-body">
-                      <div className="card-fees-row">
-                        <div className="fee-pill">
-                          <span className="fee-label">Joining Fee</span>
-                          <span className={`fee-value ${card.fees.joining === 0 ? 'free' : ''}`}>
-                            {card.fees.joining === 0 ? 'FREE' : `₹${card.fees.joining}`}
-                          </span>
-                        </div>
-                        <div className="fee-pill">
-                          <span className="fee-label">Annual Fee</span>
-                          <span className={`fee-value ${card.fees.annual === 0 ? 'free' : ''}`}>
-                            {card.fees.annual === 0 ? 'FREE' : `₹${card.fees.annual}`}
-                          </span>
-                        </div>
-                      </div>
-                      <ul className="card-benefits">
-                        <li>{card.rewards.base_rate}</li>
-                      </ul>
-                      <div className="card-actions">
-                        <button className="view-details-btn" onClick={e => { e.stopPropagation(); setSelected(card._id); }}>
-                          View Details
-                        </button>
-                        <button
-                          className={`compare-toggle-btn${inCompare ? ' added' : ''}${compareFull ? ' disabled' : ''}`}
-                          onClick={e => toggleCompare(card._id, e)}
-                          disabled={compareFull}
-                          title={compareFull ? `Max ${MAX_COMPARE} cards` : inCompare ? 'Remove from compare' : 'Add to compare'}
-                        >
-                          {inCompare ? '✓ Added' : '+ Compare'}
-                        </button>
-                      </div>
-                    </div>
+            <>
+              {/* Recently Added section */}
+              {!hasActiveFilter && recentCards.length > 0 && (
+                <div className="recently-added-section">
+                  <div className="recently-added-header">
+                    <span className="recently-added-badge">🆕 New this month</span>
                   </div>
-                );
-              })}
-            </div>
+                  <div className="recently-added-list">
+                    {recentCards.map(card => (
+                      <div key={card._id} className="recently-added-pill" onClick={() => setSelected(card._id)}>
+                        <span className={`recently-added-dot ${bgClass(card.issuer)}`} />
+                        <span className="recently-added-name">{card.name}</span>
+                        <span className="recently-added-issuer">{card.issuer}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {filteredCards.length === 0 ? (
+                <div className="no-results">
+                  <div className="no-results-icon">🔍</div>
+                  <p>No cards match your filters.</p>
+                  <button className="clear-btn-lg" onClick={clearFilters}>Clear all filters</button>
+                </div>
+              ) : (
+                <div className="card-grid">
+                  {shown.map(card => {
+                    const inCompare = compareIds.includes(card._id);
+                    const compareFull = compareIds.length >= MAX_COMPARE && !inCompare;
+                    return (
+                      <div
+                        key={card._id}
+                        className={`card-item${inCompare ? ' in-compare' : ''}`}
+                        onClick={() => setSelected(card._id)}
+                      >
+                        {isNew(card) && <span className="new-badge">NEW</span>}
+                        <CreditCardGraphic card={card} />
+                        <div className="card-body">
+                          <div className="card-fees-row">
+                            <div className="fee-pill">
+                              <span className="fee-label">Joining Fee</span>
+                              <span className={`fee-value ${card.fees.joining === 0 ? 'free' : ''}`}>
+                                {card.fees.joining === 0 ? 'FREE' : `₹${card.fees.joining}`}
+                              </span>
+                            </div>
+                            <div className="fee-pill">
+                              <span className="fee-label">Annual Fee</span>
+                              <span className={`fee-value ${card.fees.annual === 0 ? 'free' : ''}`}>
+                                {card.fees.annual === 0 ? 'FREE' : `₹${card.fees.annual}`}
+                              </span>
+                            </div>
+                          </div>
+                          <ul className="card-benefits">
+                            <li>{card.rewards.base_rate}</li>
+                          </ul>
+                          <div className="card-actions">
+                            <button className="view-details-btn" onClick={e => { e.stopPropagation(); setSelected(card._id); }}>
+                              View Details
+                            </button>
+                            <button
+                              className={`compare-toggle-btn${inCompare ? ' added' : ''}${compareFull ? ' disabled' : ''}`}
+                              onClick={e => toggleCompare(card._id, e)}
+                              disabled={compareFull}
+                              title={compareFull ? `Max ${MAX_COMPARE} cards` : inCompare ? 'Remove from compare' : 'Add to compare'}
+                            >
+                              {inCompare ? '✓ Added' : '+ Compare'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
 
           {hasMore && (

@@ -274,6 +274,18 @@ export default function AdminPanel() {
           loading ? (
             <div className="admin-loading">Loading cards...</div>
           ) : (
+            <>
+              {/* Stale card warning */}
+              {(() => {
+                const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+                const stale = cards.filter(c => !c.last_verified || new Date(c.last_verified) < ninetyDaysAgo);
+                return stale.length > 0 ? (
+                  <div className="admin-stale-warning">
+                    ⚠️ <strong>{stale.length} card{stale.length > 1 ? 's' : ''}</strong> not verified in 90+ days:&nbsp;
+                    {stale.map(c => c.name).join(', ')}
+                  </div>
+                ) : null;
+              })()}
             <div className="admin-table-wrap">
               <table className="admin-table">
                 <thead>
@@ -307,6 +319,7 @@ export default function AdminPanel() {
                 </tbody>
               </table>
             </div>
+            </>
           )
         )}
 

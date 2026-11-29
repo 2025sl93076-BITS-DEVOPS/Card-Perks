@@ -2999,3 +2999,102 @@ body {
   white-space: nowrap;
 }
 .word-hint-btn:hover { background: #2563eb; }
+
+/* ── Apply Now button ───────────────────────────────────────────── */
+.modal-footer-actions { display: flex; gap: 10px; align-items: center; }
+.apply-now-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: white;
+  text-decoration: none;
+  padding: 10px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: opacity 0.2s;
+}
+.apply-now-btn:hover { opacity: 0.88; }
+
+/* ── NEW badge on card ──────────────────────────────────────────── */
+.card-item { position: relative; }
+.new-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 20px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+/* ── Sort dropdown ──────────────────────────────────────────────── */
+.sort-select {
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  background: white;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.sort-select:focus { border-color: #2563eb; }
+
+/* ── Recently Added section ─────────────────────────────────────── */
+.recently-added-section {
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #fffbeb, #fef9c3);
+  border: 1.5px solid #fde68a;
+  border-radius: 14px;
+}
+.recently-added-header { margin-bottom: 10px; }
+.recently-added-badge {
+  font-size: 13px;
+  font-weight: 700;
+  color: #92400e;
+}
+.recently-added-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.recently-added-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1.5px solid #fde68a;
+  border-radius: 20px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-size: 13px;
+}
+.recently-added-pill:hover { border-color: #f59e0b; box-shadow: 0 2px 8px rgba(245,158,11,0.2); }
+.recently-added-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.recently-added-name { font-weight: 700; color: #1e293b; }
+.recently-added-issuer { font-size: 11px; color: #94a3b8; }
+
+/* ── Stale card warning in admin ────────────────────────────────── */
+.admin-stale-warning {
+  background: #fffbeb;
+  border: 1.5px solid #fde68a;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #92400e;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}

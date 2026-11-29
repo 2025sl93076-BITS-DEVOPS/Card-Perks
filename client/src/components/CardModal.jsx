@@ -114,12 +114,18 @@ export default function CardModal({ cardId, onClose }) {
             </div>
 
             <div className="modal-footer">
-              <span className="source-link">
-                Source: <a href={card.source} target="_blank" rel="noopener noreferrer">Official page ↗</a>
-              </span>
-              <a href={card.source} target="_blank" rel="noopener noreferrer" className="check-eligibility-btn">
-                Check Eligibility ↗
-              </a>
+              {card.source && (
+                <span className="source-link">
+                  Source: <a href={card.source} target="_blank" rel="noopener noreferrer">Official page ↗</a>
+                </span>
+              )}
+              <div className="modal-footer-actions">
+                {card.source && (
+                  <a href={card.source} target="_blank" rel="noopener noreferrer" className="apply-now-btn">
+                    Apply Now ↗
+                  </a>
+                )}
+              </div>
             </div>
           </>
         )}
