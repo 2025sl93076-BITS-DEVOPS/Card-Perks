@@ -55,7 +55,11 @@ export default function AdminPanel() {
   const [form, setForm]         = useState(EMPTY_FORM);
   const [saving, setSaving]     = useState(false);
   const [deleteId, setDeleteId] = useState(null);
-  const [tab, setTab]           = useState('cards'); // 'cards' | 'extract'
+  const [tab, setTab]           = useState('cards'); // 'cards' | 'extract' | 'alerts'
+  const [alerts, setAlerts]     = useState([]);
+  const [alertCount, setAlertCount] = useState(0);
+  const [alertsLoading, setAlertsLoading] = useState(false);
+  const [checkingNow, setCheckingNow] = useState(false);
   const [rawText, setRawText]   = useState('');
   const [extracting, setExtracting] = useState(false);
   const [extracted, setExtracted]   = useState(null);
@@ -79,7 +83,41 @@ export default function AdminPanel() {
     }
   };
 
-  useEffect(() => { loadCards(); }, []);
+  useEffect(() => { loadCards(); loadAlerts(); }, []);
+
+  const loadAlerts = async () => {
+    setAlertsLoading(true);
+    try {
+      const res = await fetch(`${API}/api/alerts`, { headers: authHeaders() });
+      const data = await res.json();
+      setAlerts(data.alerts || []);
+      setAlertCount(data.count || 0);
+    } catch {}
+    finally { setAlertsLoading(false); }
+  };
+
+  const dismissAlert = async (id) => {
+    await fetch(`${API}/api/alerts/${id}`, {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: JSON.stringify({ status: 'dismissed' }),
+    });
+    loadAlerts();
+  };
+
+  const runCheckNow = async () => {
+    setCheckingNow(true);
+    try {
+      const res = await fetch(`${API}/api/alerts/run`, { method: 'POST', headers: authHeaders() });
+      const data = await res.json();
+      addToast(data.message, data.detected > 0 ? 'warning' : 'success');
+      loadAlerts();
+    } catch {
+      addToast('Monitor check failed', 'error');
+    } finally {
+      setCheckingNow(false);
+    }
+  };
 
   const logout = () => {
     localStorage.removeItem('admin_token');
@@ -261,6 +299,9 @@ export default function AdminPanel() {
           </button>
           <button className={`admin-tab${tab === 'extract' ? ' active' : ''}`} onClick={() => setTab('extract')}>
             ✨ Extract from Text
+          </button>
+          <button className={`admin-tab${tab === 'alerts' ? ' active' : ''}`} onClick={() => setTab('alerts')}>
+            🔔 Alerts {alertCount > 0 && <span className="alert-badge">{alertCount}</span>}
           </button>
           {tab === 'cards' && (
             <button className="admin-add-btn" style={{marginLeft:'auto'}} onClick={openAdd}>+ Add New Card</button>
@@ -519,6 +560,50 @@ export default function AdminPanel() {
           </div>
         </div>
       )}
+
+      {/* ── Alerts tab ── */}
+        {tab === 'alerts' && (
+          <div className="alerts-panel">
+            <div className="alerts-header">
+              <div>
+                <h2 className="alerts-title">🔔 Card Change Alerts</h2>
+                <p className="alerts-subtitle">Auto-checked every Sunday. Groq compares live bank pages with stored data.</p>
+              </div>
+              <button className="alerts-check-btn" onClick={runCheckNow} disabled={checkingNow}>
+                {checkingNow ? '⏳ Checking...' : '🔄 Check Now'}
+              </button>
+            </div>
+
+            {alertsLoading && <div className="admin-loading">Loading alerts...</div>}
+
+            {!alertsLoading && alerts.length === 0 && (
+              <div className="alerts-empty">
+                <div className="alerts-empty-icon">✅</div>
+                <p>No pending alerts. All cards appear up to date.</p>
+              </div>
+            )}
+
+            {!alertsLoading && alerts.map(alert => (
+              <div key={alert._id} className="alert-card">
+                <div className="alert-card-header">
+                  <span className="alert-card-name">⚠️ {alert.cardName}</span>
+                  <span className="alert-card-date">{new Date(alert.checkedAt).toLocaleDateString('en-IN')}</span>
+                </div>
+                <div className="alert-card-changes">{alert.changes}</div>
+                <div className="alert-card-actions">
+                  <button className="alert-dismiss-btn" onClick={() => dismissAlert(alert._id)}>Dismiss</button>
+                  <a
+                    href={`#`}
+                    className="alert-edit-btn"
+                    onClick={e => { e.preventDefault(); setTab('cards'); }}
+                  >
+                    Edit Card →
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
       {/* Delete confirmation */}
       {deleteId && (

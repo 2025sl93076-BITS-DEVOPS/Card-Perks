@@ -3098,3 +3098,98 @@ body {
   margin-bottom: 16px;
   line-height: 1.5;
 }
+
+/* ── Admin Alerts Panel ──────────────────────────────────────────── */
+.alert-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ef4444;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  padding: 0 5px;
+  margin-left: 6px;
+}
+.alerts-panel { padding: 4px 0; }
+.alerts-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  gap: 16px;
+}
+.alerts-title { font-size: 18px; font-weight: 700; color: #1e293b; margin: 0 0 4px; }
+.alerts-subtitle { font-size: 13px; color: #64748b; margin: 0; }
+.alerts-check-btn {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+  flex-shrink: 0;
+}
+.alerts-check-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.alerts-check-btn:not(:disabled):hover { opacity: 0.88; }
+
+.alerts-empty { text-align: center; padding: 48px 0; color: #64748b; }
+.alerts-empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+.alert-card {
+  background: #fffbeb;
+  border: 1.5px solid #fde68a;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+}
+.alert-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.alert-card-name { font-size: 15px; font-weight: 700; color: #92400e; }
+.alert-card-date { font-size: 12px; color: #94a3b8; }
+.alert-card-changes {
+  font-size: 13px;
+  color: #374151;
+  line-height: 1.6;
+  white-space: pre-line;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #fde68a;
+}
+.alert-card-actions { display: flex; gap: 10px; }
+.alert-dismiss-btn {
+  padding: 6px 16px;
+  border-radius: 7px;
+  border: 1.5px solid #e2e8f0;
+  background: white;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.alert-dismiss-btn:hover { border-color: #94a3b8; }
+.alert-edit-btn {
+  padding: 6px 16px;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+.alert-edit-btn:hover { opacity: 0.88; }
