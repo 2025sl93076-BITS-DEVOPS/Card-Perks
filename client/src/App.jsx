@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import CardList from './pages/CardList';
 import Quiz from './pages/Quiz';
