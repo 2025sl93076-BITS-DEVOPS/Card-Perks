@@ -38,11 +38,17 @@ app.get('/', (req, res) => {
 
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-  // Every Sunday at 2:00 AM
+if (process.env.NODE_ENV !== 'production') {
   cron.schedule('0 2 * * 0', () => {
     console.log('[Cron] Running weekly card monitor...');
     runCardMonitor().catch(console.error);
   });
-});
+}
+
+export default app;
+
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}

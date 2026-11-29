@@ -132,16 +132,16 @@ router.get('/cards', requireAdmin, async (req, res) => {
   }
 });
 
-// POST /api/admin/cards — create card + write YAML
+// POST /api/admin/cards — create card + write YAML (local only)
 router.post('/cards', requireAdmin, async (req, res) => {
   try {
     const card = new Card(req.body);
     const saved = await card.save();
 
-    // Write YAML file
-    const slug = saved._id;
-    const yamlContent = cardToYaml(saved);
-    await writeFile(join(DATA_DIR, `${slug}.yaml`), yamlContent, 'utf8');
+    if (process.env.NODE_ENV !== 'production') {
+      const yamlContent = cardToYaml(saved);
+      await writeFile(join(DATA_DIR, `${saved._id}.yaml`), yamlContent, 'utf8');
+    }
 
     res.status(201).json(saved);
   } catch (err) {
@@ -156,36 +156,36 @@ router.put('/cards/:id', requireAdmin, async (req, res) => {
     const card = await Card.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true });
     if (!card) return res.status(404).json({ message: 'Card not found' });
 
-    // Read existing YAML if it exists, merge only changed fields
-    const yamlPath = join(DATA_DIR, `${card._id}.yaml`);
-    let existing = {};
-    try {
-      const raw = await readFile(yamlPath, 'utf8');
-      existing = yaml.load(raw) || {};
-    } catch {
-      // File doesn't exist yet — will create fresh
+    if (process.env.NODE_ENV !== 'production') {
+      const yamlPath = join(DATA_DIR, `${card._id}.yaml`);
+      let existing = {};
+      try {
+        const raw = await readFile(yamlPath, 'utf8');
+        existing = yaml.load(raw) || {};
+      } catch {
+        // File doesn't exist yet — will create fresh
+      }
+
+      const merged = { ...existing };
+      if (updateData.name          !== undefined) merged.name         = card.name;
+      if (updateData.issuer        !== undefined) merged.issuer       = card.issuer;
+      if (updateData.network       !== undefined) merged.network      = card.network ?? null;
+      if (updateData.fees          !== undefined) merged.fees         = { joining: card.fees.joining, annual: card.fees.annual };
+      if (updateData.rewards       !== undefined) merged.rewards      = {
+        base_rate: card.rewards.base_rate,
+        categories: (card.rewards.categories || []).map(c => ({ merchant: c.merchant, rate: c.rate, cap: c.cap || null })),
+      };
+      if (updateData.eligibility   !== undefined) merged.eligibility  = {
+        min_age: card.eligibility?.min_age || null,
+        min_monthly_income: card.eligibility?.min_monthly_income || null,
+        notes: card.eligibility?.notes || null,
+      };
+      if (updateData.perks         !== undefined) merged.perks        = card.perks || [];
+      if (updateData.source        !== undefined) merged.source       = card.source || '';
+      if (updateData.last_verified !== undefined) merged.last_verified = card.last_verified || '';
+
+      await writeFile(yamlPath, yaml.dump(merged, { lineWidth: 120, quotingType: '"', forceQuotes: false }), 'utf8');
     }
-
-    // Build merged doc: start from existing, overwrite only fields present in updateData
-    const merged = { ...existing };
-    if (updateData.name        !== undefined) merged.name        = card.name;
-    if (updateData.issuer      !== undefined) merged.issuer      = card.issuer;
-    if (updateData.network     !== undefined) merged.network     = card.network ?? null;
-    if (updateData.fees        !== undefined) merged.fees        = { joining: card.fees.joining, annual: card.fees.annual };
-    if (updateData.rewards     !== undefined) merged.rewards     = {
-      base_rate: card.rewards.base_rate,
-      categories: (card.rewards.categories || []).map(c => ({ merchant: c.merchant, rate: c.rate, cap: c.cap || null })),
-    };
-    if (updateData.eligibility !== undefined) merged.eligibility = {
-      min_age: card.eligibility?.min_age || null,
-      min_monthly_income: card.eligibility?.min_monthly_income || null,
-      notes: card.eligibility?.notes || null,
-    };
-    if (updateData.perks       !== undefined) merged.perks       = card.perks || [];
-    if (updateData.source      !== undefined) merged.source      = card.source || '';
-    if (updateData.last_verified !== undefined) merged.last_verified = card.last_verified || '';
-
-    await writeFile(yamlPath, yaml.dump(merged, { lineWidth: 120, quotingType: '"', forceQuotes: false }), 'utf8');
 
     res.json(card);
   } catch (err) {
@@ -199,10 +199,11 @@ router.delete('/cards/:id', requireAdmin, async (req, res) => {
     const card = await Card.findByIdAndDelete(req.params.id);
     if (!card) return res.status(404).json({ message: 'Card not found' });
 
-    // Remove YAML file (ignore if not found)
-    import('fs').then(({ unlink }) =>
-      unlink(join(DATA_DIR, `${card._id}.yaml`), () => {})
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      import('fs').then(({ unlink }) =>
+        unlink(join(DATA_DIR, `${card._id}.yaml`), () => {})
+      );
+    }
 
     res.json({ message: 'Card deleted' });
   } catch (err) {
