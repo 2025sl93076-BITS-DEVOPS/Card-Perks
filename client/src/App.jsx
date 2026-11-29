@@ -6,6 +6,8 @@ import AdminLogin from './pages/AdminLogin';
 import AdminPanel from './pages/AdminPanel';
 import ChatWidget from './components/ChatWidget';
 import RewardCalculatorModal from './components/RewardCalculatorModal';
+import LanguagePicker from './components/LanguagePicker';
+import WordMeaningPopup from './components/WordMeaningPopup';
 import './App.css';
 
 function ProtectedRoute({ children }) {
@@ -44,6 +46,7 @@ export default function App() {
                 >
                   ✨ Find My Card
                 </a>
+                <LanguagePicker />
                 <a
                   href="https://github.com/2025sl93052-alt/Card-Perks"
                   target="_blank"
@@ -82,6 +85,7 @@ export default function App() {
             </footer>
             <ChatWidget />
             <RewardCalculatorModal open={showCalculator} onClose={() => setShowCalculator(false)} />
+            <WordMeaningPopup />
           </>
         } />
       </Routes>
